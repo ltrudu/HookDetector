@@ -1,0 +1,589 @@
+<Window x:Class="HookDetector.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        xmlns:vm="clr-namespace:HookDetector.ViewModels"
+        mc:Ignorable="d"
+        Title="Hook Detector - System Hook Monitor"
+        Height="800" Width="1400"
+        MinHeight="600" MinWidth="1000"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource MaterialDesign.Brush.Background}"
+        TextElement.Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"
+        TextElement.FontWeight="Regular"
+        TextElement.FontSize="14"
+        FontFamily="{materialDesign:MaterialDesignFont}">
+
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+
+    <materialDesign:DialogHost>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Header -->
+            <materialDesign:ColorZone Grid.Row="0" Mode="PrimaryDark" Padding="16">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <materialDesign:PackIcon Kind="ShieldSearch" Width="32" Height="32" VerticalAlignment="Center" />
+                        <TextBlock Text="Hook Detector" FontSize="24" FontWeight="Medium" Margin="12,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <ToggleButton Style="{StaticResource MaterialDesignFlatPrimaryToggleButton}"
+                                      IsChecked="{Binding IsBlockingEnabled}"
+                                      Command="{Binding ToggleBlockingCommand}"
+                                      ToolTip="Toggle global hook blocking"
+                                      Margin="0,0,16,0">
+                            <ToggleButton.Content>
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="ShieldOff" VerticalAlignment="Center" />
+                                    <TextBlock Text="Block Hooks" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </ToggleButton.Content>
+                            <materialDesign:ToggleButtonAssist.OnContent>
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Shield" VerticalAlignment="Center" />
+                                    <TextBlock Text="Blocking" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </materialDesign:ToggleButtonAssist.OnContent>
+                        </ToggleButton>
+                        <Button Style="{StaticResource MaterialDesignFlatLightButton}"
+                                Command="{Binding ScanCommand}"
+                                IsEnabled="{Binding IsLoading, Converter={StaticResource InverseBoolConverter}}"
+                                ToolTip="Scan for hooks">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Refresh" VerticalAlignment="Center" />
+                                <TextBlock Text="Scan" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource MaterialDesignFlatLightButton}"
+                                Command="{Binding ExportCommand}"
+                                Margin="8,0,0,0"
+                                ToolTip="Export report">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Export" VerticalAlignment="Center" />
+                                <TextBlock Text="Export" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </materialDesign:ColorZone>
+
+            <!-- Statistics Cards -->
+            <Grid Grid.Row="1" Margin="16,16,16,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <materialDesign:Card Grid.Column="0" Margin="0,0,8,0" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="TOTAL HOOKS" FontSize="12" Opacity="0.7" />
+                        <TextBlock Text="{Binding TotalHooks}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialDesign.Brush.Primary}" />
+                        <TextBlock Text="Detected" FontSize="11" Opacity="0.5" />
+                    </StackPanel>
+                </materialDesign:Card>
+
+                <materialDesign:Card Grid.Column="1" Margin="8,0,8,0" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="PROCESSES" FontSize="12" Opacity="0.7" />
+                        <TextBlock Text="{Binding TotalProcesses}" FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialDesign.Brush.Secondary}" />
+                        <TextBlock Text="With hooks" FontSize="11" Opacity="0.5" />
+                    </StackPanel>
+                </materialDesign:Card>
+
+                <materialDesign:Card Grid.Column="2" Margin="8,0,8,0" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="EXTERNAL CONNECTIONS" FontSize="12" Opacity="0.7" />
+                        <TextBlock Text="{Binding ExternalConnections}" FontSize="32" FontWeight="Bold">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="#66BB6A" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ExternalConnections}" Value="0">
+                                            <Setter Property="Foreground" Value="#66BB6A" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="Active" FontSize="11" Opacity="0.5" />
+                    </StackPanel>
+                </materialDesign:Card>
+
+                <materialDesign:Card Grid.Column="3" Margin="8,0,0,0" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="LAST SCAN" FontSize="12" Opacity="0.7" />
+                        <TextBlock Text="{Binding LastScanTime}" FontSize="24" FontWeight="Bold" />
+                        <TextBlock Text="Time" FontSize="11" Opacity="0.5" />
+                    </StackPanel>
+                </materialDesign:Card>
+            </Grid>
+
+            <!-- Main Content -->
+            <Grid Grid.Row="2" Margin="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="350" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Panel - Hook Groups & Processes List -->
+                <Grid Grid.Column="0" Margin="0,0,8,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Hook Groups Header -->
+                    <TextBlock Grid.Row="0" Text="HOOKS BY TYPE" FontSize="12" FontWeight="Medium" Opacity="0.7" Margin="0,0,0,8" />
+
+                    <!-- Hook Groups List -->
+                    <materialDesign:Card Grid.Row="1">
+                        <ListBox ItemsSource="{Binding HookGroups}"
+                                 SelectedItem="{Binding SelectedHookGroup}"
+                                 Style="{StaticResource MaterialDesignListBox}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Ellipse Width="8" Height="8" Fill="{Binding Type, Converter={StaticResource HookTypeToBrushConverter}}" Margin="0,0,12,0" VerticalAlignment="Center" />
+
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding TypeName}" FontWeight="Medium" />
+                                            <TextBlock Text="{Binding Description}" FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+
+                                        <materialDesign:Chip Grid.Column="2" Content="{Binding Count}" FontSize="12" Margin="8,0,0,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </materialDesign:Card>
+
+                    <!-- Processes Header -->
+                    <Grid Grid.Row="2" Margin="0,16,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="PROCESSES" FontSize="12" FontWeight="Medium" Opacity="0.7" VerticalAlignment="Center" />
+                            <TextBlock Text=" - Filtered by: " FontSize="12" Opacity="0.5" VerticalAlignment="Center"
+                                       Visibility="{Binding SelectedHookGroup, Converter={StaticResource NullToVisibilityConverter}}" />
+                            <TextBlock Text="{Binding SelectedHookGroup.TypeName}" FontSize="12" FontWeight="Medium"
+                                       Foreground="{DynamicResource MaterialDesign.Brush.Secondary}" VerticalAlignment="Center"
+                                       Visibility="{Binding SelectedHookGroup, Converter={StaticResource NullToVisibilityConverter}}" />
+                        </StackPanel>
+
+                        <Button Grid.Column="1"
+                                Style="{StaticResource MaterialDesignFlatButton}"
+                                Command="{Binding ClearFilterCommand}"
+                                Padding="4,0"
+                                Height="24"
+                                ToolTip="Clear filter and show all processes"
+                                Visibility="{Binding SelectedHookGroup, Converter={StaticResource NullToVisibilityConverter}}">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="FilterRemove" Width="16" Height="16" VerticalAlignment="Center" />
+                                <TextBlock Text="Clear" FontSize="11" Margin="4,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+
+                    <!-- Processes List -->
+                    <materialDesign:Card Grid.Row="3">
+                        <ListBox ItemsSource="{Binding FilteredProcesses}"
+                                 SelectedItem="{Binding SelectedProcess}"
+                                 Style="{StaticResource MaterialDesignListBox}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource MaterialDesignListBoxItem}">
+                                    <Setter Property="ContextMenu">
+                                        <Setter.Value>
+                                            <ContextMenu>
+                                                <MenuItem Header="Kill Process"
+                                                          Command="{Binding DataContext.KillProcessCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          CommandParameter="{Binding}">
+                                                    <MenuItem.Icon>
+                                                        <materialDesign:PackIcon Kind="Stop" Foreground="#E53935" />
+                                                    </MenuItem.Icon>
+                                                </MenuItem>
+                                                <MenuItem Command="{Binding DataContext.ToggleSuspendProcessCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          CommandParameter="{Binding}">
+                                                    <MenuItem.Style>
+                                                        <Style TargetType="MenuItem">
+                                                            <Setter Property="Header" Value="Suspend Process" />
+                                                            <Setter Property="Icon">
+                                                                <Setter.Value>
+                                                                    <materialDesign:PackIcon Kind="Pause" Foreground="#FB8C00" />
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSuspended}" Value="True">
+                                                                    <Setter Property="Header" Value="Resume Process" />
+                                                                    <Setter Property="Icon">
+                                                                        <Setter.Value>
+                                                                            <materialDesign:PackIcon Kind="Play" Foreground="#FB8C00" />
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </MenuItem.Style>
+                                                </MenuItem>
+                                                <MenuItem Command="{Binding DataContext.ToggleBlockProcessCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          CommandParameter="{Binding}">
+                                                    <MenuItem.Style>
+                                                        <Style TargetType="MenuItem">
+                                                            <Setter Property="Header" Value="Block Process" />
+                                                            <Setter Property="Icon">
+                                                                <Setter.Value>
+                                                                    <materialDesign:PackIcon Kind="Block" Foreground="#7E57C2" />
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsBlocked}" Value="True">
+                                                                    <Setter Property="Header" Value="Unblock Process" />
+                                                                    <Setter Property="Icon">
+                                                                        <Setter.Value>
+                                                                            <materialDesign:PackIcon Kind="CheckCircle" Foreground="#7E57C2" />
+                                                                        </Setter.Value>
+                                                                    </Setter>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </MenuItem.Style>
+                                                </MenuItem>
+                                                <Separator />
+                                                <MenuItem Header="Open File Location"
+                                                          Command="{Binding DataContext.OpenFileLocationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                          CommandParameter="{Binding}">
+                                                    <MenuItem.Icon>
+                                                        <materialDesign:PackIcon Kind="FolderOpen" />
+                                                    </MenuItem.Icon>
+                                                </MenuItem>
+                                            </ContextMenu>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <Ellipse Width="8" Height="8"
+                                                 Fill="{Binding HasExternalConnections, Converter={StaticResource ExternalConnectionToBrushConverter}}"
+                                                 Margin="0,0,8,0" VerticalAlignment="Center"
+                                                 ToolTip="{Binding HasExternalConnections, Converter={StaticResource ExternalConnectionToBrushConverter}}" />
+
+                                        <!-- Status indicators for suspended/blocked -->
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="0,0,8,0" VerticalAlignment="Center">
+                                            <materialDesign:PackIcon Kind="Pause" Width="14" Height="14" Foreground="#FB8C00"
+                                                                     ToolTip="Process Suspended"
+                                                                     Visibility="{Binding IsSuspended, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            <materialDesign:PackIcon Kind="Block" Width="14" Height="14" Foreground="#7E57C2"
+                                                                     ToolTip="Process Blocked" Margin="2,0,0,0"
+                                                                     Visibility="{Binding IsBlocked, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{Binding ProcessName}" FontWeight="Medium" />
+                                            <TextBlock Text="{Binding ProcessPath}" FontSize="10" Opacity="0.5" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal">
+                                            <materialDesign:PackIcon Kind="Hook" Width="14" Height="14" Opacity="0.6" VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding HookCount}" FontSize="12" Margin="4,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </materialDesign:Card>
+                </Grid>
+
+                <!-- Right Panel - Process Details -->
+                <materialDesign:Card Grid.Column="1" Margin="8,0,0,0">
+                    <Grid>
+                        <!-- Empty State -->
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"
+                                    Visibility="{Binding SelectedProcess, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}">
+                            <materialDesign:PackIcon Kind="InformationOutline" Width="64" Height="64" HorizontalAlignment="Center" Opacity="0.3" />
+                            <TextBlock Text="Select a process to view details" FontSize="16" Opacity="0.5" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                            <TextBlock Text="Click 'Scan' to detect hooks" FontSize="12" Opacity="0.3" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                        </StackPanel>
+
+                        <!-- Process Details -->
+                        <Grid Visibility="{Binding SelectedProcess, Converter={StaticResource NullToVisibilityConverter}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Process Header -->
+                            <Border Grid.Row="0" Background="{DynamicResource MaterialDesign.Brush.Primary}" Padding="16">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding SelectedProcess.ProcessName}" FontSize="20" FontWeight="Medium" Foreground="White" />
+                                            <!-- Status indicators in header -->
+                                            <materialDesign:PackIcon Kind="Pause" Width="20" Height="20" Foreground="#FB8C00" Margin="8,0,0,0"
+                                                                     ToolTip="Process Suspended" VerticalAlignment="Center"
+                                                                     Visibility="{Binding SelectedProcess.IsSuspended, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                            <materialDesign:PackIcon Kind="Block" Width="20" Height="20" Foreground="#7E57C2" Margin="4,0,0,0"
+                                                                     ToolTip="Process Blocked" VerticalAlignment="Center"
+                                                                     Visibility="{Binding SelectedProcess.IsBlocked, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding SelectedProcess.ProcessPath}" FontSize="11" Opacity="0.8" Foreground="White" TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <TextBlock Text="PID: " Opacity="0.7" Foreground="White" />
+                                            <TextBlock Text="{Binding SelectedProcess.ProcessId}" Foreground="White" />
+                                            <TextBlock Text="  |  Memory: " Opacity="0.7" Foreground="White" Margin="8,0,0,0" />
+                                            <TextBlock Text="{Binding SelectedProcess.MemoryUsageMB, StringFormat={}{0} MB}" Foreground="White" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <!-- Action Buttons -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="16,0">
+                                        <!-- Kill Process Button -->
+                                        <Button Style="{StaticResource MaterialDesignIconForegroundButton}"
+                                                Command="{Binding KillProcessCommand}"
+                                                CommandParameter="{Binding SelectedProcess}"
+                                                ToolTip="Kill Process"
+                                                Foreground="White"
+                                                Margin="0,0,4,0">
+                                            <Button.Background>
+                                                <SolidColorBrush Color="#E53935" />
+                                            </Button.Background>
+                                            <materialDesign:PackIcon Kind="Stop" Width="20" Height="20" />
+                                        </Button>
+
+                                        <!-- Suspend/Resume Process Button -->
+                                        <Button Style="{StaticResource MaterialDesignIconForegroundButton}"
+                                                Command="{Binding ToggleSuspendProcessCommand}"
+                                                CommandParameter="{Binding SelectedProcess}"
+                                                Foreground="White"
+                                                Margin="4,0">
+                                            <Button.ToolTip>
+                                                <MultiBinding Converter="{StaticResource BoolToStringConverter}" ConverterParameter="Resume Process|Suspend Process">
+                                                    <Binding Path="SelectedProcess.IsSuspended" />
+                                                </MultiBinding>
+                                            </Button.ToolTip>
+                                            <Button.Background>
+                                                <SolidColorBrush Color="#FB8C00" />
+                                            </Button.Background>
+                                            <materialDesign:PackIcon Width="20" Height="20">
+                                                <materialDesign:PackIcon.Style>
+                                                    <Style TargetType="materialDesign:PackIcon">
+                                                        <Setter Property="Kind" Value="Pause" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding SelectedProcess.IsSuspended}" Value="True">
+                                                                <Setter Property="Kind" Value="Play" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </materialDesign:PackIcon.Style>
+                                            </materialDesign:PackIcon>
+                                        </Button>
+
+                                        <!-- Block/Unblock Process Button -->
+                                        <Button Style="{StaticResource MaterialDesignIconForegroundButton}"
+                                                Command="{Binding ToggleBlockProcessCommand}"
+                                                CommandParameter="{Binding SelectedProcess}"
+                                                Foreground="White"
+                                                Margin="4,0,0,0">
+                                            <Button.ToolTip>
+                                                <MultiBinding Converter="{StaticResource BoolToStringConverter}" ConverterParameter="Unblock Process|Block Process">
+                                                    <Binding Path="SelectedProcess.IsBlocked" />
+                                                </MultiBinding>
+                                            </Button.ToolTip>
+                                            <Button.Background>
+                                                <SolidColorBrush Color="#7E57C2" />
+                                            </Button.Background>
+                                            <materialDesign:PackIcon Width="20" Height="20">
+                                                <materialDesign:PackIcon.Style>
+                                                    <Style TargetType="materialDesign:PackIcon">
+                                                        <Setter Property="Kind" Value="Block" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding SelectedProcess.IsBlocked}" Value="True">
+                                                                <Setter Property="Kind" Value="CheckCircle" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </materialDesign:PackIcon.Style>
+                                            </materialDesign:PackIcon>
+                                        </Button>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <materialDesign:Chip Content="{Binding SelectedProcess.HookCount, StringFormat={}{0} Hooks}"
+                                                             Background="#7E57C2" Foreground="White" Margin="0,0,8,0" />
+                                        <materialDesign:Chip Content="{Binding SelectedProcess.ConnectionCount, StringFormat={}{0} Connections}"
+                                                             Background="{Binding SelectedProcess.HasExternalConnections, Converter={StaticResource ExternalConnectionToBrushConverter}}"
+                                                             Foreground="White" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Tabs -->
+                            <TabControl Grid.Row="1" Style="{StaticResource MaterialDesignTabControl}">
+                                <!-- Hooks Tab -->
+                                <TabItem Header="Hooks">
+                                    <DataGrid ItemsSource="{Binding SelectedProcess.Hooks}"
+                                              AutoGenerateColumns="False"
+                                              IsReadOnly="True"
+                                              CanUserAddRows="False"
+                                              Style="{StaticResource MaterialDesignDataGrid}"
+                                              Margin="0">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Type" Binding="{Binding TypeName}" Width="120" />
+                                            <DataGridTextColumn Header="Module" Binding="{Binding ModuleName}" Width="150" />
+                                            <DataGridTextColumn Header="Module Path" Binding="{Binding ModulePath}" Width="*" />
+                                            <DataGridTextColumn Header="Global" Binding="{Binding IsGlobalHook}" Width="80" />
+                                            <DataGridTextColumn Header="Thread ID" Binding="{Binding ThreadId}" Width="80" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </TabItem>
+
+                                <!-- Network Connections Tab -->
+                                <TabItem Header="Network Connections">
+                                    <Grid>
+                                        <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}"
+                                                     Value="0"
+                                                     IsIndeterminate="True"
+                                                     Visibility="{Binding IsLoadingDetails, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center" />
+
+                                        <DataGrid ItemsSource="{Binding SelectedProcessConnections}"
+                                                  AutoGenerateColumns="False"
+                                                  IsReadOnly="True"
+                                                  CanUserAddRows="False"
+                                                  Style="{StaticResource MaterialDesignDataGrid}"
+                                                  Visibility="{Binding IsLoadingDetails, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Protocol" Binding="{Binding Protocol}" Width="70" />
+                                                <DataGridTextColumn Header="Local Address" Binding="{Binding LocalAddress}" Width="120" />
+                                                <DataGridTextColumn Header="Local Port" Binding="{Binding LocalPort}" Width="80" />
+                                                <DataGridTextColumn Header="Remote Address" Binding="{Binding RemoteAddress}" Width="120" />
+                                                <DataGridTextColumn Header="Remote Port" Binding="{Binding RemotePort}" Width="80" />
+                                                <DataGridTextColumn Header="State" Binding="{Binding State}" Width="100" />
+                                                <DataGridTemplateColumn Header="External" Width="70">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <Ellipse Width="12" Height="12"
+                                                                     Fill="{Binding IsLocalhost, Converter={StaticResource IsLocalhostToBrushConverter}}"
+                                                                     HorizontalAlignment="Center" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </Grid>
+                                </TabItem>
+
+                                <!-- File Handles Tab -->
+                                <TabItem Header="File Handles">
+                                    <Grid>
+                                        <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}"
+                                                     Value="0"
+                                                     IsIndeterminate="True"
+                                                     Visibility="{Binding IsLoadingDetails, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                     HorizontalAlignment="Center"
+                                                     VerticalAlignment="Center" />
+
+                                        <DataGrid ItemsSource="{Binding SelectedProcessFileHandles}"
+                                                  AutoGenerateColumns="False"
+                                                  IsReadOnly="True"
+                                                  CanUserAddRows="False"
+                                                  Style="{StaticResource MaterialDesignDataGrid}"
+                                                  Visibility="{Binding IsLoadingDetails, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Type" Binding="{Binding HandleType}" Width="80" />
+                                                <DataGridTextColumn Header="File Name" Binding="{Binding FileName}" Width="200" />
+                                                <DataGridTextColumn Header="Full Path" Binding="{Binding FilePath}" Width="*" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </Grid>
+                                </TabItem>
+                            </TabControl>
+                        </Grid>
+                    </Grid>
+                </materialDesign:Card>
+            </Grid>
+
+            <!-- Status Bar -->
+            <materialDesign:ColorZone Grid.Row="3" Mode="PrimaryDark" Padding="8,4">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}"
+                                 Value="0"
+                                 Width="16"
+                                 Height="16"
+                                 IsIndeterminate="True"
+                                 Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                    <TextBlock Grid.Column="1" Text="{Binding StatusMessage}" VerticalAlignment="Center" Margin="8,0,0,0" />
+
+                    <TextBlock Grid.Column="2" Text="Requires Administrator privileges for full detection" FontSize="11" Opacity="0.6" VerticalAlignment="Center" />
+                </Grid>
+            </materialDesign:ColorZone>
+
+            <!-- Loading Overlay -->
+            <Grid Grid.RowSpan="4"
+                  Background="#80000000"
+                  Visibility="{Binding IsLoading, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}"
+                                 Value="0"
+                                 Width="64"
+                                 Height="64"
+                                 IsIndeterminate="True" />
+                    <TextBlock Text="Scanning system hooks..." FontSize="16" Margin="0,16,0,0" HorizontalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </materialDesign:DialogHost>
+</Window>
